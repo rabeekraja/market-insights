@@ -1,0 +1,1014 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><style>*,*::before,*::after{box-sizing:border-box}body{margin:0}</style></head><body>
+<p style="margin:0;padding:10px 16px;background:#fbf0d9;color:#5a3d00;font:14px/1.4 system-ui,sans-serif"><a href="../index.html" style="color:inherit;font-weight:600">← All reports</a> · Educational and research material only. Descriptive signals under review: every Trade Assistant strategy is back-tested no edge or negative after costs, and the strategy ranking is a few weeks of live picks. Not investment advice and not a recommendation to buy or sell; the author is not a SEBI-registered investment adviser or research analyst. Do your own research.</p>
+<title>MI Entry &amp; Exit Report</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Fraunces:opsz,wght@9..144,600&display=swap">
+<style>
+/* Layout: one reading column; exits table first (what needs action), then today's entry cards in a wrapping grid */
+:root {
+  --bg: #f6f7f5; --panel: #ffffff; --fg: #1c2321; --muted: #5d6b66; --line: #dde3df; --accent: #1f6f5c;
+  --good: #1f7a4d; --good-bg: #e2f2e8; --bad: #b3261e; --bad-bg: #fbe5e3; --warn: #8a5a00; --warn-bg: #fbf0d9;
+  --neutral-bg: #e8eeeb;
+  --display: "Fraunces", Georgia, serif; --body: "IBM Plex Sans", system-ui, sans-serif; --mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #121715; --panel: #1a211e; --fg: #e4ebe7; --muted: #94a39d; --line: #2c3632; --accent: #5cc3a5;
+  --good: #6fd19c; --good-bg: #183528; --bad: #ff8a80; --bad-bg: #3a1d1b; --warn: #f0c060; --warn-bg: #3a2e14;
+  --neutral-bg: #25302c; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #121715; --panel: #1a211e; --fg: #e4ebe7; --muted: #94a39d; --line: #2c3632; --accent: #5cc3a5;
+  --good: #6fd19c; --good-bg: #183528; --bad: #ff8a80; --bad-bg: #3a1d1b; --warn: #f0c060; --warn-bg: #3a2e14;
+  --neutral-bg: #25302c; color-scheme: dark }
+body { background: var(--bg); color: var(--fg); font: 15px/1.5 var(--body); }
+.wrap { max-width: 1120px; margin: 0 auto; padding-block: 28px 56px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 28px; }
+h1 { font: 600 2rem/1.15 var(--display); margin: 0; text-wrap: balance; }
+h2 { font: 600 1.25rem/1.2 var(--display); margin: 0 0 4px; }
+.sub, small { color: var(--muted); font-size: .82rem; }
+.eyebrow { font: 500 .75rem var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.market { display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: .9rem; }
+.market b { font-family: var(--mono); font-weight: 500; }
+.caveat { border-left: 3px solid var(--warn); background: var(--warn-bg); padding: 10px 14px; font-size: .88rem; max-width: 80ch; }
+.stats { display: flex; flex-wrap: wrap; gap: 8px 24px; font-size: .9rem; color: var(--muted); }
+.stats b { color: var(--fg); font-family: var(--mono); font-weight: 500; }
+.tbl { overflow-x: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; }
+table { border-collapse: collapse; width: 100%; min-width: 860px; font-size: .9rem; }
+th { text-align: left; font: 500 .72rem var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted);
+  padding: 10px 12px; border-bottom: 1px solid var(--line); }
+td { padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+.num { font-family: var(--mono); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+th.num { text-align: right; }
+.pos { color: var(--good); } .neg { color: var(--bad); }
+.chip { display: inline-block; font: 500 .75rem var(--body); padding: 2px 8px; border-radius: 999px; background: var(--neutral-bg); white-space: nowrap; }
+.chip.good { background: var(--good-bg); color: var(--good); } .chip.bad { background: var(--bad-bg); color: var(--bad); }
+.chip.warn { background: var(--warn-bg); color: var(--warn); } .chip.muted { color: var(--muted); }
+.flag { display: inline-block; font-size: .75rem; color: var(--muted); border: 1px solid var(--line); border-radius: 4px; padding: 1px 6px; margin: 0 4px 4px 0; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 16px; }
+.pick { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 16px; display: grid; gap: 8px; min-width: 0; }
+.pick header { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.pick p { margin: 0; font-size: .88rem; }
+.rank { font-family: var(--mono); color: var(--muted); } .sym { font-size: 1.1rem; }
+.score { font: 500 1.1rem var(--mono); }
+.strat { color: var(--accent); font-weight: 500; }
+.levels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 16px; margin: 0; }
+.levels dt { font: 500 .7rem var(--mono); letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+.levels dd { margin: 0; font-family: var(--mono); font-size: .88rem; font-variant-numeric: tabular-nums; }
+.note, .odds { color: var(--muted); }
+.against { margin: 0; padding-left: 18px; font-size: .82rem; color: var(--muted); }
+footer { font-size: .82rem; color: var(--muted); max-width: 90ch; }
+</style>
+<div class="wrap">
+<section>
+  <div class="eyebrow">Market Insights · archive 2026-12-01 · built 02 Dec 2026 09:54</div>
+  <h1>Entry &amp; exit report</h1>
+</section>
+<section class="market">
+  <span>Breadth <b>Mixed</b> (Downtrend, 41.8% above 50-day)</span>
+  <span>India VIX <b>15.95</b> (normal, pct 40)</span>
+  <span>Size multiplier <b>×0.9</b></span>
+  <span>Tiers <b>High 0, Moderate 1, Watch 9</b></span>
+</section>
+<p class="caveat">Signals under review, not advice. Every Trade Assistant strategy is back-tested "no edge" or "negative" after costs, and the conviction ranking itself is not back-tested. Paper trade first; size from the stop. </p>
+
+<section>
+  <h2>Exits and open picks</h2>
+  <div class="stats">
+    <span>Picks replayed <b>82</b></span><span>Filled <b>57</b></span>
+    <span>Open <b>27</b> (avg <b>+0.73 R</b>)</span>
+    <span>Closed <b>30</b> (avg <b>-0.15 R</b>)</span>
+    <span>Prices to <b>2026-12-01</b></span>
+  </div>
+</section>
+<div class="tbl"><table>
+<thead><tr><th>Stock</th><th>Action</th><th class="num">Entry</th><th class="num">Stop now</th><th class="num">Target 1</th><th class="num">Last</th><th class="num">Result</th><th>Flags</th></tr></thead>
+<tbody><tr>
+<td><b>AUBANK</b><div class="sub">Delivery breakout · picked 02 Nov</div></td>
+<td><span class="chip warn">Exit: time stop</span><div class="sub">Held for the plan&#x27;s maximum. Close at market. Target 1 on 05 Nov. Out on 26 Nov at 982.00.</div></td>
+<td class="num">890.00<div class="sub">filled 03 Nov</div></td>
+<td class="num">890.00</td>
+<td class="num">925.75</td>
+<td class="num">981.50</td>
+<td class="num pos">+3.86 R</td>
+<td></td>
+</tr><tr>
+<td><b>MAHABANK</b><div class="sub">Delivery breakout · picked 05 Nov</div></td>
+<td><span class="chip warn">Exit: time stop</span><div class="sub">Held for the plan&#x27;s maximum. Close at market. Target 1 on 12 Nov. Out on 01 Dec at 99.72.</div></td>
+<td class="num">85.10<div class="sub">filled 06 Nov</div></td>
+<td class="num">85.10</td>
+<td class="num">91.60</td>
+<td class="num">99.72</td>
+<td class="num pos">+3.38 R</td>
+<td></td>
+</tr><tr>
+<td><b>DLF</b><div class="sub">Delivery breakout · picked 05 Nov</div></td>
+<td><span class="chip warn">Exit: time stop</span><div class="sub">Held for the plan&#x27;s maximum. Close at market. Target 1 on 20 Nov. Out on 01 Dec at 804.95.</div></td>
+<td class="num">745.20<div class="sub">filled 06 Nov</div></td>
+<td class="num">745.20</td>
+<td class="num">777.38</td>
+<td class="num">804.95</td>
+<td class="num pos">+2.79 R</td>
+<td></td>
+</tr><tr>
+<td><b>AUROPHARMA</b><div class="sub">Delivery breakout · picked 04 Nov ×2</div></td>
+<td><span class="chip warn">Exit: time stop</span><div class="sub">Held for the plan&#x27;s maximum. Close at market. Target 1 on 06 Nov. Out on 30 Nov at 1,858.00.</div></td>
+<td class="num">1,705.00<div class="sub">filled 05 Nov</div></td>
+<td class="num">1,705.00</td>
+<td class="num">1,799.12</td>
+<td class="num">1,852.10</td>
+<td class="num pos">+2.44 R</td>
+<td></td>
+</tr><tr>
+<td><b>EMCURE</b><div class="sub">Delivery breakout · picked 05 Nov</div></td>
+<td><span class="chip warn">Exit: time stop</span><div class="sub">Held for the plan&#x27;s maximum. Close at market. Out on 01 Dec at 2,352.30.</div></td>
+<td class="num">2,245.00<div class="sub">filled 06 Nov</div></td>
+<td class="num">2,138.71</td>
+<td class="num">2,404.43</td>
+<td class="num">2,352.30</td>
+<td class="num pos">+1.01 R</td>
+<td></td>
+</tr><tr>
+<td><b>VBL</b><div class="sub">Delivery breakout · picked 05 Nov</div></td>
+<td><span class="chip warn">Exit: time stop</span><div class="sub">Held for the plan&#x27;s maximum. Close at market. Out on 01 Dec at 432.10.</div></td>
+<td class="num">433.30<div class="sub">filled 06 Nov</div></td>
+<td class="num">408.95</td>
+<td class="num">469.83</td>
+<td class="num">432.10</td>
+<td class="num neg">-0.05 R</td>
+<td></td>
+</tr><tr>
+<td><b>CUPID</b><div class="sub">RS leader · picked 30 Oct ×10</div></td>
+<td><span class="chip good">Manage: trail</span><div class="sub">Target 1 hit. Stop is now at the entry; trail it. Target 1 on 13 Nov.</div></td>
+<td class="num">324.55<div class="sub">filled 02 Nov</div></td>
+<td class="num">324.55</td>
+<td class="num">390.49</td>
+<td class="num">431.55</td>
+<td class="num pos">+3.25 R</td>
+<td><span class="flag">dropped off the list</span></td>
+</tr><tr>
+<td><b>PRESTIGE</b><div class="sub">Delivery breakout · picked 20 Nov</div></td>
+<td><span class="chip good">Manage: trail</span><div class="sub">Target 1 hit. Stop is now at the entry; trail it. Target 1 on 26 Nov.</div></td>
+<td class="num">1,680.00<div class="sub">filled 23 Nov</div></td>
+<td class="num">1,680.00</td>
+<td class="num">1,755.40</td>
+<td class="num">1,813.70</td>
+<td class="num pos">+2.66 R</td>
+<td><span class="flag">dropped off the list</span></td>
+</tr><tr>
+<td><b>GLENMARK</b><div class="sub">Delivery breakout · picked 06 Nov ×2</div></td>
+<td><span class="chip good">Manage: trail</span><div class="sub">Target 1 hit. Stop is now at the entry; trail it. Target 1 on 27 Nov.</div></td>
+<td class="num">2,590.00<div class="sub">filled 09 Nov</div></td>
+<td class="num">2,590.00</td>
+<td class="num">2,815.95</td>
+<td class="num">2,915.00</td>
+<td class="num pos">+2.16 R</td>
+<td><span class="flag">dropped off the list</span></td>
+</tr><tr>
+<td><b>TFCILTD</b><div class="sub">RS leader · picked 30 Oct ×5</div></td>
+<td><span class="chip good">Manage: trail</span><div class="sub">Target 1 hit. Stop is now at the entry; trail it. Target 1 on 30 Nov.</div></td>
+<td class="num">151.91<div class="sub">filled 04 Nov</div></td>
+<td class="num">151.91</td>
+<td class="num">175.26</td>
+<td class="num">174.87</td>
+<td class="num pos">+1.97 R</td>
+<td><span class="flag">dropped off the list</span></td>
+</tr><tr>
+<td><b>APOLLO</b><div class="sub">RS leader · picked 04 Nov ×4</div></td>
+<td><span class="chip good">Manage: trail</span><div class="sub">Target 1 hit. Stop is now at the entry; trail it. Target 1 on 11 Nov.</div></td>
+<td class="num">408.16<div class="sub">filled 09 Nov</div></td>
+<td class="num">408.16</td>
+<td class="num">447.87</td>
+<td class="num">437.50</td>
+<td class="num pos">+1.48 R</td>
+<td><span class="flag">dropped off the list</span></td>
+</tr><tr>
+<td><b>BBOX</b><div class="sub">RS leader · picked 12 Nov ×6</div></td>
+<td><span class="chip neutral">Hold</span><div class="sub">Filled and open. Keep the plan&#x27;s stop.</div></td>
+<td class="num">844.20<div class="sub">filled 25 Nov</div></td>
+<td class="num">791.53</td>
+<td class="num">949.54</td>
+<td class="num">935.25</td>
+<td class="num pos">+1.73 R</td>
+<td><span class="flag">on today&#x27;s list</span></td>
+</tr><tr>
+<td><b>RAYMOND</b><div class="sub">RS leader · picked 04 Nov ×3</div></td>
+<td><span class="chip neutral">Hold</span><div class="sub">Filled and open. Keep the plan&#x27;s stop.</div></td>
+<td class="num">1,127.75<div class="sub">filled 05 Nov</div></td>
+<td class="num">978.51</td>
+<td class="num">1,426.21</td>
+<td class="num">1,324.00</td>
+<td class="num pos">+1.31 R</td>
+<td><span class="flag">dropped off the list</span></td>
+</tr><tr>
+<td><b>ANGELONE</b><div class="sub">RS leader · picked 13 Nov</div></td>
+<td><span class="chip neutral">Hold</span><div class="sub">Filled and open. Keep the plan&#x27;s stop.</div></td>
+<td class="num">336.40<div class="sub">filled 18 Nov</div></td>
+<td class="num">298.60</td>
+<td class="num">412.00</td>
+<td class="num">385.05</td>
+<td class="num pos">+1.29 R</td>
+<td><span class="flag">dropped off the list</span></td>
+</tr><tr>
+<td><b>RATNAVEER</b><div class="sub">RS leader · picked 23 Nov</div></td>
+<td><span class="chip neutral">Hold</span><div class="sub">Filled and open. Keep the plan&#x27;s stop.</div></td>
+<td class="num">388.38<div class="sub">filled 30 Nov</div></td>
+<td class="num">343.60</td>
+<td class="num">477.93</td>
+<td class="num">444.75</td>
+<td class="num pos">+1.26 R</td>
+<td><span class="flag">dropped off the list</span></td>
+</tr><tr>
+<td><b>RPEL</b><div class="sub">RS leader · picked 13 Nov</div></td>
+<td><span class="chip neutral">Hold</span><div class="sub">Filled and open. Keep the plan&#x27;s stop.</div></td>
+<td class="num">1,847.15<div class="sub">filled 19 Nov</div></td>
+<td class="num">1,700.00</td>
+<td class="num">2,141.45</td>
+<td class="num">2,001.00</td>
+<td class="num pos">+1.05 R</td>
+<td><span class="flag">dropped off the list</span></td>
+</tr><tr>
+<td><b>NYKAA</b><div class="sub">RS leader · picked 03 Nov ×5</div></td>
+<td><span class="chip neutral">Hold</span><div class="sub">Filled and open. Keep the plan&#x27;s stop.</div></td>
+<td class="num">342.68<div class="sub">filled 04 Nov</div></td>
+<td class="num">326.37</td>
+<td class="num">375.29</td>
+<td class="num">359.00</td>
+<td class="num pos">+1.00 R</td>
+<td><span class="flag">dropped off the list</span></td>
+</tr><tr>
+<td><b>CPPLUS</b><div class="sub">RS leader · picked 12 Nov ×7</div></td>
+<td><span class="chip neutral">Hold</span><div class="sub">Filled and open. Keep the plan&#x27;s stop.</div></td>
+<td class="num">4,024.34<div class="sub">filled 16 Nov</div></td>
+<td class="num">3,767.89</td>
+<td class="num">4,537.26</td>
+<td class="num">4,272.80</td>
+<td class="num pos">+0.97 R</td>
+<td><span class="flag">on today&#x27;s list</span></td>
+</tr><tr>
+<td><b>PTCIL</b><div class="sub">RS leader · picked 02 Nov</div></td>
+<td><span class="chip neutral">Hold</span><div class="sub">Filled and open. Keep the plan&#x27;s stop.</div></td>
+<td class="num">24,385.00<div class="sub">filled 03 Nov</div></td>
+<td class="num">22,416.51</td>
+<td class="num">28,321.99</td>
+<td class="num">26,200.00</td>
+<td class="num pos">+0.92 R</td>
+<td><span class="flag">dropped off the list</span></td>
+</tr><tr>
+<td><b>TEXINFRA</b><div class="sub">RS leader · picked 06 Nov</div></td>
+<td><span class="chip neutral">Hold</span><div class="sub">Filled and open. Keep the plan&#x27;s stop.</div></td>
+<td class="num">120.49<div class="sub">filled 16 Nov</div></td>
+<td class="num">114.52</td>
+<td class="num">132.44</td>
+<td class="num">125.22</td>
+<td class="num pos">+0.79 R</td>
+<td><span class="flag">dropped off the list</span></td>
+</tr><tr>
+<td><b>RKFORGE</b><div class="sub">Delivery breakout · picked 12 Nov</div></td>
+<td><span class="chip neutral">Hold</span><div class="sub">Filled and open. Keep the plan&#x27;s stop.</div></td>
+<td class="num">785.60<div class="sub">filled 13 Nov</div></td>
+<td class="num">728.87</td>
+<td class="num">870.70</td>
+<td class="num">809.30</td>
+<td class="num pos">+0.42 R</td>
+<td><span class="flag">dropped off the list</span></td>
+</tr><tr>
+<td><b>ATHERENERG</b><div class="sub">RS leader · picked 13 Nov ×4</div></td>
+<td><span class="chip neutral">Hold</span><div class="sub">Filled and open. Keep the plan&#x27;s stop.</div></td>
+<td class="num">1,873.71<div class="sub">filled 19 Nov</div></td>
+<td class="num">1,659.84</td>
+<td class="num">2,301.45</td>
+<td class="num">1,955.00</td>
+<td class="num pos">+0.38 R</td>
+<td><span class="flag">dropped off the list</span></td>
+</tr><tr>
+<td><b>COFORGE</b><div class="sub">RS leader · picked 02 Nov ×6</div></td>
+<td><span class="chip neutral">Hold</span><div class="sub">Filled and open. Keep the plan&#x27;s stop.</div></td>
+<td class="num">2,016.81<div class="sub">filled 09 Nov</div></td>
+<td class="num">1,831.06</td>
+<td class="num">2,388.30</td>
+<td class="num">2,082.00</td>
+<td class="num pos">+0.35 R</td>
+<td><span class="flag">on today&#x27;s list</span></td>
+</tr><tr>
+<td><b>TORNTPHARM</b><div class="sub">Delivery breakout · picked 27 Nov</div></td>
+<td><span class="chip neutral">Hold</span><div class="sub">Filled and open. Keep the plan&#x27;s stop.</div></td>
+<td class="num">5,034.00<div class="sub">filled 30 Nov</div></td>
+<td class="num">4,889.70</td>
+<td class="num">5,250.45</td>
+<td class="num">5,070.00</td>
+<td class="num pos">+0.25 R</td>
+<td><span class="flag">dropped off the list</span></td>
+</tr><tr>
+<td><b>SAGILITY</b><div class="sub">Early RS screen · picked 23 Nov ×3</div></td>
+<td><span class="chip neutral">Hold</span><div class="sub">Filled and open. Keep the plan&#x27;s stop.</div></td>
+<td class="num">44.80<div class="sub">filled 01 Dec</div></td>
+<td class="num">43.01</td>
+<td class="num">48.38</td>
+<td class="num">44.88</td>
+<td class="num pos">+0.04 R</td>
+<td><span class="flag">dropped off the list</span></td>
+</tr><tr>
+<td><b>KPRMILL</b><div class="sub">Delivery breakout · picked 17 Nov ×4</div></td>
+<td><span class="chip neutral">Hold</span><div class="sub">Filled and open. Keep the plan&#x27;s stop.</div></td>
+<td class="num">1,217.10<div class="sub">filled 18 Nov</div></td>
+<td class="num">1,157.47</td>
+<td class="num">1,306.54</td>
+<td class="num">1,208.60</td>
+<td class="num neg">-0.14 R</td>
+<td><span class="flag">dropped off the list</span></td>
+</tr><tr>
+<td><b>OPTIEMUS</b><div class="sub">RS leader · picked 30 Oct ×2</div></td>
+<td><span class="chip neutral">Hold</span><div class="sub">Filled and open. Keep the plan&#x27;s stop.</div></td>
+<td class="num">777.01<div class="sub">filled 02 Nov</div></td>
+<td class="num">663.20</td>
+<td class="num">1,004.62</td>
+<td class="num">751.65</td>
+<td class="num neg">-0.22 R</td>
+<td><span class="flag">dropped off the list</span><span class="flag">close below 50-day avg</span></td>
+</tr><tr>
+<td><b>LGEINDIA</b><div class="sub">Delivery breakout · picked 23 Nov</div></td>
+<td><span class="chip neutral">Hold</span><div class="sub">Filled and open. Keep the plan&#x27;s stop.</div></td>
+<td class="num">1,777.50<div class="sub">filled 25 Nov</div></td>
+<td class="num">1,731.53</td>
+<td class="num">1,846.45</td>
+<td class="num">1,765.40</td>
+<td class="num neg">-0.26 R</td>
+<td><span class="flag">dropped off the list</span></td>
+</tr><tr>
+<td><b>OBEROIRLTY</b><div class="sub">Delivery breakout · picked 30 Nov</div></td>
+<td><span class="chip neutral">Hold</span><div class="sub">Filled and open. Keep the plan&#x27;s stop.</div></td>
+<td class="num">1,985.90<div class="sub">filled 01 Dec</div></td>
+<td class="num">1,902.41</td>
+<td class="num">2,111.14</td>
+<td class="num">1,957.00</td>
+<td class="num neg">-0.35 R</td>
+<td><span class="flag">dropped off the list</span></td>
+</tr><tr>
+<td><b>ENTERO</b><div class="sub">Delivery breakout · picked 06 Nov</div></td>
+<td><span class="chip neutral">Hold</span><div class="sub">Filled and open. Keep the plan&#x27;s stop.</div></td>
+<td class="num">1,900.40<div class="sub">filled 20 Nov</div></td>
+<td class="num">1,758.89</td>
+<td class="num">2,112.66</td>
+<td class="num">1,837.10</td>
+<td class="num neg">-0.45 R</td>
+<td><span class="flag">dropped off the list</span></td>
+</tr><tr>
+<td><b>BANKBARODA</b><div class="sub">Delivery breakout · picked 30 Nov</div></td>
+<td><span class="chip neutral">Hold</span><div class="sub">Filled and open. Keep the plan&#x27;s stop.</div></td>
+<td class="num">283.00<div class="sub">filled 01 Dec</div></td>
+<td class="num">274.45</td>
+<td class="num">295.83</td>
+<td class="num">277.50</td>
+<td class="num neg">-0.64 R</td>
+<td><span class="flag">dropped off the list</span></td>
+</tr><tr>
+<td><b>MARUTI</b><div class="sub">Delivery breakout · picked 20 Nov</div></td>
+<td><span class="chip neutral">Hold</span><div class="sub">Filled and open. Keep the plan&#x27;s stop.</div></td>
+<td class="num">14,011.00<div class="sub">filled 23 Nov</div></td>
+<td class="num">13,477.99</td>
+<td class="num">14,810.51</td>
+<td class="num">13,600.00</td>
+<td class="num neg">-0.77 R</td>
+<td><span class="flag">dropped off the list</span></td>
+</tr><tr>
+<td><b>PCJEWELLER</b><div class="sub">RS leader · picked 11 Nov ×4</div></td>
+<td><span class="chip neutral">Hold</span><div class="sub">Filled and open. Keep the plan&#x27;s stop.</div></td>
+<td class="num">15.78<div class="sub">filled 12 Nov</div></td>
+<td class="num">13.76</td>
+<td class="num">19.82</td>
+<td class="num">14.16</td>
+<td class="num neg">-0.80 R</td>
+<td><span class="flag">dropped off the list</span><span class="flag">close below 50-day avg</span></td>
+</tr><tr>
+<td><b>ABDL</b><div class="sub">RS leader · picked 17 Nov</div></td>
+<td><span class="chip neutral">Entry pending</span><div class="sub">Limit not reached yet.</div></td>
+<td class="num">759.90<div class="sub"></div></td>
+<td class="num">670.65</td>
+<td class="num">938.41</td>
+<td class="num">872.20</td>
+<td class="num ">—</td>
+<td></td>
+</tr><tr>
+<td><b>HONASA</b><div class="sub">RS leader · picked 18 Nov ×4</div></td>
+<td><span class="chip neutral">Entry pending</span><div class="sub">Limit not reached yet.</div></td>
+<td class="num">503.22<div class="sub"></div></td>
+<td class="num">451.86</td>
+<td class="num">605.95</td>
+<td class="num">524.05</td>
+<td class="num ">—</td>
+<td></td>
+</tr><tr>
+<td><b>PGIL</b><div class="sub">RS leader · picked 18 Nov ×2</div></td>
+<td><span class="chip neutral">Entry pending</span><div class="sub">Limit not reached yet.</div></td>
+<td class="num">1,334.52<div class="sub"></div></td>
+<td class="num">1,217.61</td>
+<td class="num">1,568.35</td>
+<td class="num">1,522.20</td>
+<td class="num ">—</td>
+<td></td>
+</tr><tr>
+<td><b>INDGN</b><div class="sub">RS leader · picked 25 Nov</div></td>
+<td><span class="chip neutral">Entry pending</span><div class="sub">Limit not reached yet.</div></td>
+<td class="num">632.05<div class="sub"></div></td>
+<td class="num">588.31</td>
+<td class="num">719.55</td>
+<td class="num">668.80</td>
+<td class="num ">—</td>
+<td></td>
+</tr><tr>
+<td><b>SANSERA</b><div class="sub">RS leader · picked 25 Nov ×2</div></td>
+<td><span class="chip neutral">Entry pending</span><div class="sub">Limit not reached yet.</div></td>
+<td class="num">4,510.78<div class="sub"></div></td>
+<td class="num">4,206.98</td>
+<td class="num">5,118.38</td>
+<td class="num">4,966.20</td>
+<td class="num ">—</td>
+<td></td>
+</tr><tr>
+<td><b>BSE</b><div class="sub">RS leader · picked 26 Nov</div></td>
+<td><span class="chip neutral">Entry pending</span><div class="sub">Limit not reached yet.</div></td>
+<td class="num">3,865.24<div class="sub"></div></td>
+<td class="num">3,489.76</td>
+<td class="num">4,616.20</td>
+<td class="num">4,080.00</td>
+<td class="num ">—</td>
+<td></td>
+</tr><tr>
+<td><b>MANKIND</b><div class="sub">RS leader · picked 30 Nov</div></td>
+<td><span class="chip neutral">Entry pending</span><div class="sub">Limit not reached yet.</div></td>
+<td class="num">2,675.54<div class="sub"></div></td>
+<td class="num">2,512.16</td>
+<td class="num">3,002.30</td>
+<td class="num">2,748.90</td>
+<td class="num ">—</td>
+<td></td>
+</tr><tr>
+<td><b>JYOTICNC</b><div class="sub">RS leader · picked 01 Dec</div></td>
+<td><span class="chip neutral">Entry pending</span><div class="sub">Limit not reached yet.</div></td>
+<td class="num">1,089.27<div class="sub"></div></td>
+<td class="num">991.02</td>
+<td class="num">1,285.76</td>
+<td class="num">1,132.70</td>
+<td class="num ">—</td>
+<td><span class="flag">on today&#x27;s list</span></td>
+</tr><tr>
+<td><b>WOCKPHARMA</b><div class="sub">RS leader · picked 01 Dec</div></td>
+<td><span class="chip neutral">Entry pending</span><div class="sub">Limit not reached yet.</div></td>
+<td class="num">2,337.53<div class="sub"></div></td>
+<td class="num">2,014.52</td>
+<td class="num">2,983.55</td>
+<td class="num">2,445.20</td>
+<td class="num ">—</td>
+<td><span class="flag">on today&#x27;s list</span></td>
+</tr><tr>
+<td><b>LUPIN</b><div class="sub">Delivery breakout · picked 01 Dec</div></td>
+<td><span class="chip neutral">Entry pending</span><div class="sub">Limit not reached yet.</div></td>
+<td class="num">2,152.30<div class="sub"></div></td>
+<td class="num">2,114.76</td>
+<td class="num">2,208.61</td>
+<td class="num">2,152.30</td>
+<td class="num ">—</td>
+<td><span class="flag">on today&#x27;s list</span></td>
+</tr><tr>
+<td><b>SBC</b><div class="sub">RS leader · picked 01 Dec</div></td>
+<td><span class="chip neutral">Entry pending</span><div class="sub">Limit not reached yet.</div></td>
+<td class="num">70.15<div class="sub"></div></td>
+<td class="num">65.04</td>
+<td class="num">80.39</td>
+<td class="num">71.86</td>
+<td class="num ">—</td>
+<td><span class="flag">on today&#x27;s list</span></td>
+</tr><tr>
+<td><b>SCHAEFFLER</b><div class="sub">Delivery breakout · picked 01 Dec</div></td>
+<td><span class="chip neutral">Entry pending</span><div class="sub">Limit not reached yet.</div></td>
+<td class="num">3,887.10<div class="sub"></div></td>
+<td class="num">3,697.30</td>
+<td class="num">4,171.79</td>
+<td class="num">3,887.10</td>
+<td class="num ">—</td>
+<td><span class="flag">on today&#x27;s list</span></td>
+</tr><tr>
+<td><b>GESHIP</b><div class="sub">RS leader · picked 30 Oct ×2</div></td>
+<td><span class="chip bad">Exited: stop</span><div class="sub">Stop was hit. Closed. Out on 06 Nov at 1,409.82.</div></td>
+<td class="num">1,544.08<div class="sub">filled 03 Nov</div></td>
+<td class="num">1,409.82</td>
+<td class="num">1,812.59</td>
+<td class="num">1,627.30</td>
+<td class="num neg">-1.00 R</td>
+<td></td>
+</tr><tr>
+<td><b>MCX</b><div class="sub">Delivery breakout · picked 03 Nov ×4</div></td>
+<td><span class="chip bad">Exited: stop</span><div class="sub">Stop was hit. Closed. Out on 04 Nov at 3,304.13.</div></td>
+<td class="num">3,490.10<div class="sub">filled 04 Nov</div></td>
+<td class="num">3,304.13</td>
+<td class="num">3,769.06</td>
+<td class="num">3,990.00</td>
+<td class="num neg">-1.00 R</td>
+<td></td>
+</tr><tr>
+<td><b>MAYURUNIQ</b><div class="sub">RS leader · picked 04 Nov</div></td>
+<td><span class="chip bad">Exited: stop</span><div class="sub">Stop was hit. Closed. Out on 13 Nov at 721.78.</div></td>
+<td class="num">752.78<div class="sub">filled 06 Nov</div></td>
+<td class="num">721.78</td>
+<td class="num">814.76</td>
+<td class="num">701.00</td>
+<td class="num neg">-1.00 R</td>
+<td></td>
+</tr><tr>
+<td><b>BALKRISIND</b><div class="sub">Delivery breakout · picked 05 Nov</div></td>
+<td><span class="chip bad">Exited: stop</span><div class="sub">Stop was hit. Closed. Out on 11 Nov at 2,292.72.</div></td>
+<td class="num">2,401.90<div class="sub">filled 06 Nov</div></td>
+<td class="num">2,292.72</td>
+<td class="num">2,565.68</td>
+<td class="num">2,414.50</td>
+<td class="num neg">-1.00 R</td>
+<td></td>
+</tr><tr>
+<td><b>TITAN</b><div class="sub">Delivery breakout · picked 06 Nov</div></td>
+<td><span class="chip bad">Exited: stop</span><div class="sub">Stop was hit. Closed. Out on 18 Nov at 4,794.55.</div></td>
+<td class="num">5,000.00<div class="sub">filled 09 Nov</div></td>
+<td class="num">4,794.55</td>
+<td class="num">5,308.18</td>
+<td class="num">4,710.00</td>
+<td class="num neg">-1.00 R</td>
+<td></td>
+</tr><tr>
+<td><b>MPHASIS</b><div class="sub">Delivery breakout · picked 06 Nov</div></td>
+<td><span class="chip bad">Exited: stop</span><div class="sub">Stop was hit. Closed. Out on 19 Nov at 2,359.90.</div></td>
+<td class="num">2,520.00<div class="sub">filled 09 Nov</div></td>
+<td class="num">2,359.90</td>
+<td class="num">2,760.14</td>
+<td class="num">2,468.00</td>
+<td class="num neg">-1.00 R</td>
+<td></td>
+</tr><tr>
+<td><b>MOTHERSON</b><div class="sub">Delivery breakout · picked 11 Nov ×4</div></td>
+<td><span class="chip bad">Exited: stop</span><div class="sub">Stop was hit. Closed. Out on 16 Nov at 161.78.</div></td>
+<td class="num">169.69<div class="sub">filled 12 Nov</div></td>
+<td class="num">161.78</td>
+<td class="num">181.56</td>
+<td class="num">166.22</td>
+<td class="num neg">-1.00 R</td>
+<td></td>
+</tr><tr>
+<td><b>TVSMOTOR</b><div class="sub">Delivery breakout · picked 11 Nov</div></td>
+<td><span class="chip bad">Exited: stop</span><div class="sub">Stop was hit. Closed. Out on 12 Nov at 4,492.00.</div></td>
+<td class="num">4,560.00<div class="sub">filled 12 Nov</div></td>
+<td class="num">4,492.00</td>
+<td class="num">4,662.00</td>
+<td class="num">4,371.00</td>
+<td class="num neg">-1.00 R</td>
+<td></td>
+</tr><tr>
+<td><b>PETRONET</b><div class="sub">Delivery breakout · picked 11 Nov</div></td>
+<td><span class="chip bad">Exited: stop</span><div class="sub">Stop was hit. Closed. Out on 27 Nov at 321.41.</div></td>
+<td class="num">329.80<div class="sub">filled 12 Nov</div></td>
+<td class="num">321.41</td>
+<td class="num">342.39</td>
+<td class="num">332.40</td>
+<td class="num neg">-1.00 R</td>
+<td></td>
+</tr><tr>
+<td><b>SAILIFE</b><div class="sub">Delivery breakout · picked 11 Nov</div></td>
+<td><span class="chip bad">Exited: stop</span><div class="sub">Stop was hit. Closed. Out on 13 Nov at 1,840.31.</div></td>
+<td class="num">1,918.60<div class="sub">filled 12 Nov</div></td>
+<td class="num">1,840.31</td>
+<td class="num">2,036.03</td>
+<td class="num">1,851.20</td>
+<td class="num neg">-1.00 R</td>
+<td></td>
+</tr><tr>
+<td><b>HINDALCO</b><div class="sub">Delivery breakout · picked 12 Nov</div></td>
+<td><span class="chip bad">Exited: stop</span><div class="sub">Stop was hit. Closed. Out on 16 Nov at 923.88.</div></td>
+<td class="num">964.00<div class="sub">filled 13 Nov</div></td>
+<td class="num">923.88</td>
+<td class="num">1,024.19</td>
+<td class="num">910.30</td>
+<td class="num neg">-1.00 R</td>
+<td></td>
+</tr><tr>
+<td><b>PAYTM</b><div class="sub">RS leader · picked 17 Nov ×2</div></td>
+<td><span class="chip bad">Exited: stop</span><div class="sub">Stop was hit. Closed. Out on 19 Nov at 1,672.18.</div></td>
+<td class="num">1,835.73<div class="sub">filled 19 Nov</div></td>
+<td class="num">1,672.18</td>
+<td class="num">2,162.82</td>
+<td class="num">1,816.00</td>
+<td class="num neg">-1.00 R</td>
+<td></td>
+</tr><tr>
+<td><b>MANIPALHOS</b><div class="sub">Delivery breakout · picked 17 Nov</div></td>
+<td><span class="chip bad">Exited: stop</span><div class="sub">Stop was hit. Closed. Out on 18 Nov at 685.58.</div></td>
+<td class="num">701.95<div class="sub">filled 18 Nov</div></td>
+<td class="num">685.58</td>
+<td class="num">726.51</td>
+<td class="num">700.00</td>
+<td class="num neg">-1.00 R</td>
+<td></td>
+</tr><tr>
+<td><b>STYLEBAAZA</b><div class="sub">Delivery breakout · picked 18 Nov</div></td>
+<td><span class="chip bad">Exited: stop</span><div class="sub">Stop was hit. Closed. Out on 19 Nov at 517.56.</div></td>
+<td class="num">539.45<div class="sub">filled 19 Nov</div></td>
+<td class="num">517.56</td>
+<td class="num">572.28</td>
+<td class="num">534.35</td>
+<td class="num neg">-1.00 R</td>
+<td></td>
+</tr><tr>
+<td><b>LICHSGFIN</b><div class="sub">Delivery breakout · picked 20 Nov</div></td>
+<td><span class="chip bad">Exited: stop</span><div class="sub">Stop was hit. Closed. Out on 25 Nov at 601.15.</div></td>
+<td class="num">614.90<div class="sub">filled 23 Nov</div></td>
+<td class="num">601.15</td>
+<td class="num">635.53</td>
+<td class="num">610.65</td>
+<td class="num neg">-1.00 R</td>
+<td></td>
+</tr><tr>
+<td><b>TI</b><div class="sub">Delivery breakout · picked 25 Nov</div></td>
+<td><span class="chip bad">Exited: stop</span><div class="sub">Stop was hit. Closed. Out on 27 Nov at 544.91.</div></td>
+<td class="num">558.30<div class="sub">filled 26 Nov</div></td>
+<td class="num">544.91</td>
+<td class="num">578.39</td>
+<td class="num">545.95</td>
+<td class="num neg">-1.00 R</td>
+<td></td>
+</tr><tr>
+<td><b>GODREJCP</b><div class="sub">Delivery breakout · picked 25 Nov</div></td>
+<td><span class="chip bad">Exited: stop</span><div class="sub">Stop was hit. Closed. Out on 27 Nov at 925.51.</div></td>
+<td class="num">963.00<div class="sub">filled 26 Nov</div></td>
+<td class="num">925.51</td>
+<td class="num">1,019.23</td>
+<td class="num">934.40</td>
+<td class="num neg">-1.00 R</td>
+<td></td>
+</tr><tr>
+<td><b>INDIGO</b><div class="sub">Delivery breakout · picked 25 Nov</div></td>
+<td><span class="chip bad">Exited: stop</span><div class="sub">Stop was hit. Closed. Out on 30 Nov at 5,588.80.</div></td>
+<td class="num">5,720.00<div class="sub">filled 26 Nov</div></td>
+<td class="num">5,588.80</td>
+<td class="num">5,916.80</td>
+<td class="num">5,644.00</td>
+<td class="num neg">-1.00 R</td>
+<td></td>
+</tr><tr>
+<td><b>TANLA</b><div class="sub">Delivery breakout · picked 02 Nov ×2</div></td>
+<td><span class="chip muted">Exited: breakeven</span><div class="sub">Target 1 was hit, then price came back to the entry. Target 1 on 12 Nov. Out on 25 Nov at 645.45.</div></td>
+<td class="num">645.45<div class="sub">filled 03 Nov</div></td>
+<td class="num">645.45</td>
+<td class="num">718.15</td>
+<td class="num">657.80</td>
+<td class="num ">+0.00 R</td>
+<td></td>
+</tr><tr>
+<td><b>BOSCHLTD</b><div class="sub">Delivery breakout · picked 03 Nov ×4</div></td>
+<td><span class="chip muted">Exited: breakeven</span><div class="sub">Target 1 was hit, then price came back to the entry. Target 1 on 09 Nov. Out on 11 Nov at 49,645.00.</div></td>
+<td class="num">49,645.00<div class="sub">filled 09 Nov</div></td>
+<td class="num">49,645.00</td>
+<td class="num">50,909.20</td>
+<td class="num">53,800.00</td>
+<td class="num ">+0.00 R</td>
+<td><span class="flag">on today&#x27;s list</span></td>
+</tr><tr>
+<td><b>LUMAXTECH</b><div class="sub">Delivery breakout · picked 05 Nov</div></td>
+<td><span class="chip muted">Exited: breakeven</span><div class="sub">Target 1 was hit, then price came back to the entry. Target 1 on 09 Nov. Out on 11 Nov at 2,255.80.</div></td>
+<td class="num">2,255.80<div class="sub">filled 06 Nov</div></td>
+<td class="num">2,255.80</td>
+<td class="num">2,468.26</td>
+<td class="num">2,429.20</td>
+<td class="num ">+0.00 R</td>
+<td></td>
+</tr><tr>
+<td><b>IIFL</b><div class="sub">Delivery breakout · picked 06 Nov ×3</div></td>
+<td><span class="chip muted">Exited: breakeven</span><div class="sub">Target 1 was hit, then price came back to the entry. Target 1 on 11 Nov. Out on 20 Nov at 625.75.</div></td>
+<td class="num">625.75<div class="sub">filled 09 Nov</div></td>
+<td class="num">625.75</td>
+<td class="num">686.76</td>
+<td class="num">570.60</td>
+<td class="num ">+0.00 R</td>
+<td></td>
+</tr><tr>
+<td><b>KTKBANK</b><div class="sub">Delivery breakout · picked 11 Nov ×2</div></td>
+<td><span class="chip muted">Exited: breakeven</span><div class="sub">Target 1 was hit, then price came back to the entry. Target 1 on 17 Nov. Out on 18 Nov at 349.50.</div></td>
+<td class="num">349.50<div class="sub">filled 12 Nov</div></td>
+<td class="num">349.50</td>
+<td class="num">370.61</td>
+<td class="num">327.80</td>
+<td class="num ">+0.00 R</td>
+<td></td>
+</tr><tr>
+<td><b>CANBK</b><div class="sub">Delivery breakout · picked 17 Nov</div></td>
+<td><span class="chip muted">Exited: breakeven</span><div class="sub">Target 1 was hit, then price came back to the entry. Target 1 on 20 Nov. Out on 23 Nov at 134.00.</div></td>
+<td class="num">134.00<div class="sub">filled 18 Nov</div></td>
+<td class="num">134.00</td>
+<td class="num">137.10</td>
+<td class="num">131.99</td>
+<td class="num ">+0.00 R</td>
+<td></td>
+</tr><tr>
+<td><b>SOUTHBANK</b><div class="sub">RS leader · picked 30 Oct ×2</div></td>
+<td><span class="chip muted">Entry expired</span><div class="sub">Limit never filled. Cancel the order.</div></td>
+<td class="num">53.15<div class="sub"></div></td>
+<td class="num">46.94</td>
+<td class="num">65.56</td>
+<td class="num">57.86</td>
+<td class="num ">—</td>
+<td></td>
+</tr><tr>
+<td><b>DIVISLAB</b><div class="sub">RS leader · picked 30 Oct ×4</div></td>
+<td><span class="chip muted">Entry expired</span><div class="sub">Limit never filled. Cancel the order.</div></td>
+<td class="num">9,509.50<div class="sub"></div></td>
+<td class="num">8,976.50</td>
+<td class="num">10,575.51</td>
+<td class="num">12,134.00</td>
+<td class="num ">—</td>
+<td></td>
+</tr><tr>
+<td><b>WELSPUNLIV</b><div class="sub">RS leader · picked 30 Oct ×8</div></td>
+<td><span class="chip muted">Entry expired</span><div class="sub">Limit never filled. Cancel the order.</div></td>
+<td class="num">219.08<div class="sub"></div></td>
+<td class="num">206.02</td>
+<td class="num">245.19</td>
+<td class="num">283.00</td>
+<td class="num ">—</td>
+<td></td>
+</tr><tr>
+<td><b>GLAND</b><div class="sub">RS leader · picked 30 Oct ×7</div></td>
+<td><span class="chip muted">Entry expired</span><div class="sub">Limit never filled. Cancel the order.</div></td>
+<td class="num">3,003.53<div class="sub"></div></td>
+<td class="num">2,853.72</td>
+<td class="num">3,303.14</td>
+<td class="num">3,506.80</td>
+<td class="num ">—</td>
+<td></td>
+</tr><tr>
+<td><b>SHREEJISPG</b><div class="sub">RS leader · picked 30 Oct ×6</div></td>
+<td><span class="chip muted">Entry expired</span><div class="sub">Limit never filled. Cancel the order.</div></td>
+<td class="num">812.08<div class="sub"></div></td>
+<td class="num">714.17</td>
+<td class="num">1,007.92</td>
+<td class="num">924.45</td>
+<td class="num ">—</td>
+<td></td>
+</tr><tr>
+<td><b>NAZARA</b><div class="sub">RS leader · picked 30 Oct ×4</div></td>
+<td><span class="chip muted">Entry expired</span><div class="sub">Limit never filled. Cancel the order.</div></td>
+<td class="num">395.81<div class="sub"></div></td>
+<td class="num">367.41</td>
+<td class="num">452.63</td>
+<td class="num">386.65</td>
+<td class="num ">—</td>
+<td></td>
+</tr><tr>
+<td><b>JINDALSTEL</b><div class="sub">Early RS screen · picked 03 Nov</div></td>
+<td><span class="chip muted">Entry expired</span><div class="sub">Limit never filled. Cancel the order.</div></td>
+<td class="num">1,077.15<div class="sub"></div></td>
+<td class="num">1,070.97</td>
+<td class="num">1,089.50</td>
+<td class="num">1,143.80</td>
+<td class="num ">—</td>
+<td></td>
+</tr><tr>
+<td><b>GRWRHITECH</b><div class="sub">RS leader · picked 03 Nov</div></td>
+<td><span class="chip muted">Entry expired</span><div class="sub">Limit never filled. Cancel the order.</div></td>
+<td class="num">7,027.88<div class="sub"></div></td>
+<td class="num">6,727.16</td>
+<td class="num">7,629.30</td>
+<td class="num">7,577.50</td>
+<td class="num ">—</td>
+<td></td>
+</tr><tr>
+<td><b>INDIANB</b><div class="sub">Delivery breakout · picked 04 Nov ×2</div></td>
+<td><span class="chip muted">Entry expired</span><div class="sub">Limit never filled. Cancel the order.</div></td>
+<td class="num">854.00<div class="sub"></div></td>
+<td class="num">843.91</td>
+<td class="num">869.14</td>
+<td class="num">927.25</td>
+<td class="num ">—</td>
+<td></td>
+</tr><tr>
+<td><b>ADANIPORTS</b><div class="sub">RS leader · picked 04 Nov</div></td>
+<td><span class="chip muted">Entry expired</span><div class="sub">Limit never filled. Cancel the order.</div></td>
+<td class="num">1,855.55<div class="sub"></div></td>
+<td class="num">1,701.69</td>
+<td class="num">2,163.27</td>
+<td class="num">1,867.60</td>
+<td class="num ">—</td>
+<td></td>
+</tr><tr>
+<td><b>PVRINOX</b><div class="sub">RS leader · picked 04 Nov</div></td>
+<td><span class="chip muted">Entry expired</span><div class="sub">Limit never filled. Cancel the order.</div></td>
+<td class="num">1,517.41<div class="sub"></div></td>
+<td class="num">1,337.74</td>
+<td class="num">1,876.75</td>
+<td class="num">1,650.90</td>
+<td class="num ">—</td>
+<td></td>
+</tr><tr>
+<td><b>ALIVUS</b><div class="sub">RS leader · picked 12 Nov ×11</div></td>
+<td><span class="chip muted">Entry expired</span><div class="sub">Limit never filled. Cancel the order.</div></td>
+<td class="num">1,383.17<div class="sub"></div></td>
+<td class="num">1,339.01</td>
+<td class="num">1,471.51</td>
+<td class="num">1,426.60</td>
+<td class="num ">—</td>
+<td><span class="flag">on today&#x27;s list</span></td>
+</tr><tr>
+<td><b>PNB</b><div class="sub">RS leader · picked 16 Nov</div></td>
+<td><span class="chip muted">Entry expired</span><div class="sub">Limit never filled. Cancel the order.</div></td>
+<td class="num">140.36<div class="sub"></div></td>
+<td class="num">127.66</td>
+<td class="num">165.75</td>
+<td class="num">150.14</td>
+<td class="num ">—</td>
+<td></td>
+</tr></tbody>
+</table></div>
+
+<section><h2>Today's entries</h2><p class="sub">Top 10 conviction picks for 2026-12-01, ranked. Levels are unadjusted prices.</p></section>
+<div class="grid"><article class="pick">
+<header><div><span class="rank">#1</span> <b class="sym">CPPLUS</b>
+<span class="sub">Capital Goods · Improving</span></div>
+<div><span class="chip neutral">Moderate</span> <span class="score">60<small>/100</small></span></div></header>
+<p class="strat">RS leader + Deal accumulation + Squeeze trigger · Already held from an earlier pick</p>
+<dl class="levels">
+<div><dt>Entry zone</dt><dd>4,145.99 – 4,272.80</dd></div>
+<div><dt>Stop</dt><dd>3,861.66 <small>(6.9%)</small></dd></div>
+<div><dt>Target 1 / 2</dt><dd>4,714.65 / 5,283.31</dd></div>
+<div><dt>R:R</dt><dd>2.0</dd></div>
+
+<div><dt>Horizon</dt><dd>1–6 months (trail the stop)</dd></div>
+</dl>
+<p class="note">Accumulate between the 20-day average and the close; trail the stop to the 50-day average as it rises. Invalidation: Weekly close below the 50-day average (~3981.1) or RS rating below 70.</p>
+<p class="odds">Own history: target 1 first 28.0%, stop first 72.0%
+(break-even 33.0%), median 8 sessions · Fundamentals: Hold, Graham Reject</p>
+<p><span class="chip warn">Tested — no edge</span> <span class="sub">plan replay 2015–26: −0.09% vs the market per trade (t −0.2)</span></p>
+<ul class="against"><li>History: the stop came first more often than this R:R can afford (72% stop vs 28% target)</li><li>Plan replayed 2015–26 (7,251 trades): +0.14 R per trade but −0.1% vs the liquid market over the same days; 63% end at the stop. The signal held 63 sessions without a stop: +0.5% vs market (not significant). Treat as market exposure, not an edge</li></ul>
+</article><article class="pick">
+<header><div><span class="rank">#2</span> <b class="sym">BBOX</b>
+<span class="sub">Information Technology · Lagging</span></div>
+<div><span class="chip neutral">Watch</span> <span class="score">55<small>/100</small></span></div></header>
+<p class="strat">RS leader + Delivery breakout · Already held from an earlier pick</p>
+<dl class="levels">
+<div><dt>Entry zone</dt><dd>897.13 – 935.25</dd></div>
+<div><dt>Stop</dt><dd>823.07 <small>(8.2%)</small></dd></div>
+<div><dt>Target 1 / 2</dt><dd>1,045.24 / 1,193.35</dd></div>
+<div><dt>R:R</dt><dd>2.0</dd></div>
+
+<div><dt>Horizon</dt><dd>1–6 months (trail the stop)</dd></div>
+</dl>
+<p class="note">Accumulate between the 20-day average and the close; trail the stop to the 50-day average as it rises. Invalidation: Weekly close below the 50-day average (~848.5) or RS rating below 70.</p>
+<p class="odds">Own history: target 1 first 33.0%, stop first 67.0%
+(break-even 33.0%), median 8 sessions · Fundamentals: Hold, Graham Watchlist</p>
+<p><span class="chip warn">Tested — no edge</span> <span class="sub">plan replay 2015–26: −0.09% vs the market per trade (t −0.2)</span></p>
+<ul class="against"><li>Plan replayed 2015–26 (7,251 trades): +0.14 R per trade but −0.1% vs the liquid market over the same days; 63% end at the stop. The signal held 63 sessions without a stop: +0.5% vs market (not significant). Treat as market exposure, not an edge</li><li>EOD Scans: 8% above the 20-day average — buy on pull-back</li><li>Market Pulse: Sector Information Technology: Lagging</li></ul>
+</article><article class="pick">
+<header><div><span class="rank">#3</span> <b class="sym">COFORGE</b>
+<span class="sub">Information Technology · Lagging</span></div>
+<div><span class="chip neutral">Watch</span> <span class="score">54<small>/100</small></span></div></header>
+<p class="strat">RS leader + Squeeze trigger · Already held from an earlier pick</p>
+<dl class="levels">
+<div><dt>Entry zone</dt><dd>2,059.21 – 2,082.00</dd></div>
+<div><dt>Stop</dt><dd>1,887.58 <small>(8.3%)</small></dd></div>
+<div><dt>Target 1 / 2</dt><dd>2,402.48 / 2,745.75</dd></div>
+<div><dt>R:R</dt><dd>2.0</dd></div>
+
+<div><dt>Horizon</dt><dd>1–6 months (trail the stop)</dd></div>
+</dl>
+<p class="note">Accumulate between the 20-day average and the close; trail the stop to the 50-day average as it rises. Invalidation: Weekly close below the 50-day average (~1946.0) or RS rating below 70.</p>
+<p class="odds">Own history: target 1 first 33.0%, stop first 61.0%
+(break-even 33.0%), median 28 sessions · Fundamentals: Hold, Graham Watchlist</p>
+<p><span class="chip warn">Tested — no edge</span> <span class="sub">plan replay 2015–26: −0.09% vs the market per trade (t −0.2)</span></p>
+<ul class="against"><li>F&amp;O: call wall at 2,100 is below target 1 (2,402.48)</li><li>Plan replayed 2015–26 (7,251 trades): +0.14 R per trade but −0.1% vs the liquid market over the same days; 63% end at the stop. The signal held 63 sessions without a stop: +0.5% vs market (not significant). Treat as market exposure, not an edge</li><li>Market Pulse: Sector Information Technology: Lagging</li></ul>
+</article><article class="pick">
+<header><div><span class="rank">#4</span> <b class="sym">ALIVUS</b>
+<span class="sub">— · —</span></div>
+<div><span class="chip neutral">Watch</span> <span class="score">53<small>/100</small></span></div></header>
+<p class="strat">RS leader + Deal accumulation · New entry</p>
+<dl class="levels">
+<div><dt>Entry zone</dt><dd>1,451.37 – 1,426.60</dd></div>
+<div><dt>Stop</dt><dd>1,349.06 <small>(5.4%)</small></dd></div>
+<div><dt>Target 1 / 2</dt><dd>1,581.68 / 1,736.75</dd></div>
+<div><dt>R:R</dt><dd>2.0</dd></div>
+
+<div><dt>Horizon</dt><dd>1–6 months (trail the stop)</dd></div>
+</dl>
+<p class="note">Accumulate between the 20-day average and the close; trail the stop to the 50-day average as it rises. Invalidation: Weekly close below the 50-day average (~1390.8) or RS rating below 70.</p>
+<p class="odds">Own history: target 1 first 30.0%, stop first 70.0%
+(break-even 33.0%), median 11 sessions · Fundamentals: Hold, Graham Accumulate on Dips</p>
+<p><span class="chip warn">Tested — no edge</span> <span class="sub">plan replay 2015–26: −0.09% vs the market per trade (t −0.2)</span></p>
+<ul class="against"><li>History: the stop came first more often than this R:R can afford (70% stop vs 30% target)</li><li>Plan replayed 2015–26 (7,251 trades): +0.14 R per trade but −0.1% vs the liquid market over the same days; 63% end at the stop. The signal held 63 sessions without a stop: +0.5% vs market (not significant). Treat as market exposure, not an edge</li></ul>
+</article><article class="pick">
+<header><div><span class="rank">#5</span> <b class="sym">WOCKPHARMA</b>
+<span class="sub">Healthcare · Neutral</span></div>
+<div><span class="chip neutral">Watch</span> <span class="score">52<small>/100</small></span></div></header>
+<p class="strat">RS leader + Delivery breakout · New entry</p>
+<dl class="levels">
+<div><dt>Entry zone</dt><dd>2,337.53 – 2,445.20</dd></div>
+<div><dt>Stop</dt><dd>2,014.52 <small>(13.8%)</small></dd></div>
+<div><dt>Target 1 / 2</dt><dd>2,983.55 / 3,629.57</dd></div>
+<div><dt>R:R</dt><dd>2.0</dd></div>
+
+<div><dt>Horizon</dt><dd>1–6 months (trail the stop)</dd></div>
+</dl>
+<p class="note">Accumulate between the 20-day average and the close; trail the stop to the 50-day average as it rises. Invalidation: Weekly close below the 50-day average (~2054.8) or RS rating below 70.</p>
+<p class="odds">Own history: target 1 first 29.0%, stop first 67.0%
+(break-even 33.0%), median 19 sessions · Fundamentals: Hold, Graham Reject</p>
+<p><span class="chip warn">Tested — no edge</span> <span class="sub">plan replay 2015–26: −0.09% vs the market per trade (t −0.2)</span></p>
+<ul class="against"><li>History: the stop came first more often than this R:R can afford (67% stop vs 29% target)</li><li>Plan replayed 2015–26 (7,251 trades): +0.14 R per trade but −0.1% vs the liquid market over the same days; 63% end at the stop. The signal held 63 sessions without a stop: +0.5% vs market (not significant). Treat as market exposure, not an edge</li><li>EOD Scans: 18% above the 20-day average — buy on pull-back</li></ul>
+</article><article class="pick">
+<header><div><span class="rank">#6</span> <b class="sym">JYOTICNC</b>
+<span class="sub">Capital Goods · Improving</span></div>
+<div><span class="chip neutral">Watch</span> <span class="score">50<small>/100</small></span></div></header>
+<p class="strat">RS leader + Delivery breakout · New entry</p>
+<dl class="levels">
+<div><dt>Entry zone</dt><dd>1,089.27 – 1,132.70</dd></div>
+<div><dt>Stop</dt><dd>991.02 <small>(9.0%)</small></dd></div>
+<div><dt>Target 1 / 2</dt><dd>1,285.76 / 1,482.26</dd></div>
+<div><dt>R:R</dt><dd>2.0</dd></div>
+
+<div><dt>Horizon</dt><dd>1–6 months (trail the stop)</dd></div>
+</dl>
+<p class="note">Accumulate between the 20-day average and the close; trail the stop to the 50-day average as it rises. Invalidation: Weekly close below the 50-day average (~1021.7) or RS rating below 70.</p>
+<p class="odds">Own history: target 1 first 27.0%, stop first 72.0%
+(break-even 33.0%), median 14 sessions · Fundamentals: Hold, Graham Watchlist</p>
+<p><span class="chip warn">Tested — no edge</span> <span class="sub">plan replay 2015–26: −0.09% vs the market per trade (t −0.2)</span></p>
+<ul class="against"><li>History: the stop came first more often than this R:R can afford (72% stop vs 27% target)</li><li>Plan replayed 2015–26 (7,251 trades): +0.14 R per trade but −0.1% vs the liquid market over the same days; 63% end at the stop. The signal held 63 sessions without a stop: +0.5% vs market (not significant). Treat as market exposure, not an edge</li><li>EOD Scans: 8% above the 20-day average — buy on pull-back</li></ul>
+</article><article class="pick">
+<header><div><span class="rank">#7</span> <b class="sym">SBC</b>
+<span class="sub">— · —</span></div>
+<div><span class="chip neutral">Watch</span> <span class="score">48<small>/100</small></span></div></header>
+<p class="strat">RS leader + Delivery breakout · New entry</p>
+<dl class="levels">
+<div><dt>Entry zone</dt><dd>70.15 – 71.86</dd></div>
+<div><dt>Stop</dt><dd>65.04 <small>(7.3%)</small></dd></div>
+<div><dt>Target 1 / 2</dt><dd>80.39 / 90.63</dd></div>
+<div><dt>R:R</dt><dd>2.0</dd></div>
+
+<div><dt>Horizon</dt><dd>1–6 months (trail the stop)</dd></div>
+</dl>
+<p class="note">Accumulate between the 20-day average and the close; trail the stop to the 50-day average as it rises. Invalidation: Weekly close below the 50-day average (~63.0) or RS rating below 70.</p>
+<p class="odds">Own history: target 1 first 35.0%, stop first 60.0%
+(break-even 33.0%), median 14 sessions · Fundamentals: Sell/Reduce, Graham Reject</p>
+<p><span class="chip warn">Tested — no edge</span> <span class="sub">plan replay 2015–26: −0.09% vs the market per trade (t −0.2)</span></p>
+<ul class="against"><li>Fundamentals: the app&#x27;s headline decision is Sell/Reduce</li><li>Plan replayed 2015–26 (7,251 trades): +0.14 R per trade but −0.1% vs the liquid market over the same days; 63% end at the stop. The signal held 63 sessions without a stop: +0.5% vs market (not significant). Treat as market exposure, not an edge</li></ul>
+</article><article class="pick">
+<header><div><span class="rank">#8</span> <b class="sym">LUPIN</b>
+<span class="sub">Healthcare · Neutral</span></div>
+<div><span class="chip neutral">Watch</span> <span class="score">47<small>/100</small></span></div></header>
+<p class="strat">Delivery breakout · New entry</p>
+<dl class="levels">
+<div><dt>Entry zone</dt><dd>2,130.78 – 2,141.54</dd></div>
+<div><dt>Stop</dt><dd>2,114.76 <small>(1.7%)</small></dd></div>
+<div><dt>Target 1 / 2</dt><dd>2,208.61 / 2,246.15</dd></div>
+<div><dt>R:R</dt><dd>1.5</dd></div>
+
+<div><dt>Horizon</dt><dd>5–15 trading days</dd></div>
+</dl>
+<p class="note">Buy near the close or on a 0.5–1% intraday dip. Invalidation: Close below the signal-day low 2119.00 on heavy delivery — institutional accumulation thesis broken.</p>
+<p class="odds">Own history: target 1 first 37.0%, stop first 63.0%
+(break-even 40.0%), median 2 sessions · Fundamentals: Hold, Graham Accumulate on Dips</p>
+<p><span class="chip bad">Tested — negative</span> <span class="sub">plan replay 2015–26: −0.08 R per trade after costs (t −4.5), −0.67% vs the market (t −17); grades do not order outcomes</span></p>
+<ul class="against"><li>History: the stop came first more often than this R:R can afford (63% stop vs 37% target)</li><li>F&amp;O: call wall at 2,200 is below target 1 (2,208.61)</li><li>F&amp;O alternative: Bull call spread — IV rank 62 — moderate IV, a debit spread offsets part of the premium; near-month expiry</li></ul>
+</article><article class="pick">
+<header><div><span class="rank">#9</span> <b class="sym">SCHAEFFLER</b>
+<span class="sub">Automobile and Auto Components · Weakening</span></div>
+<div><span class="chip neutral">Watch</span> <span class="score">47<small>/100</small></span></div></header>
+<p class="strat">Delivery breakout + Deal accumulation · New entry</p>
+<dl class="levels">
+<div><dt>Entry zone</dt><dd>3,848.23 – 3,867.66</dd></div>
+<div><dt>Stop</dt><dd>3,697.30 <small>(4.9%)</small></dd></div>
+<div><dt>Target 1 / 2</dt><dd>4,171.79 / 4,361.59</dd></div>
+<div><dt>R:R</dt><dd>1.5</dd></div>
+
+<div><dt>Horizon</dt><dd>5–15 trading days</dd></div>
+</dl>
+<p class="note">Buy near the close or on a 0.5–1% intraday dip. Invalidation: Close below the signal-day low 3655.00 on heavy delivery — institutional accumulation thesis broken.</p>
+<p class="odds">Own history: target 1 first 37.0%, stop first 63.0%
+(break-even 40.0%), median 7 sessions · Fundamentals: Hold, Graham Accumulate on Dips</p>
+<p><span class="chip bad">Tested — negative</span> <span class="sub">plan replay 2015–26: −0.08 R per trade after costs (t −4.5), −0.67% vs the market (t −17); grades do not order outcomes</span></p>
+<ul class="against"><li>History: the stop came first more often than this R:R can afford (63% stop vs 37% target)</li><li>Market Pulse: Sector Automobile and Auto Components: Weakening</li><li>RS Leaders: Mansfield RS -6.6 vs NIFTY 500</li></ul>
+</article><article class="pick">
+<header><div><span class="rank">#10</span> <b class="sym">BOSCHLTD</b>
+<span class="sub">Automobile and Auto Components · Weakening</span></div>
+<div><span class="chip neutral">Watch</span> <span class="score">46<small>/100</small></span></div></header>
+<p class="strat">RS leader · New entry</p>
+<dl class="levels">
+<div><dt>Entry zone</dt><dd>52,624.00 – 53,800.00</dd></div>
+<div><dt>Stop</dt><dd>49,096.00 <small>(6.7%)</small></dd></div>
+<div><dt>Target 1 / 2</dt><dd>59,680.00 / 66,736.00</dd></div>
+<div><dt>R:R</dt><dd>2.0</dd></div>
+
+<div><dt>Horizon</dt><dd>1–6 months (trail the stop)</dd></div>
+</dl>
+<p class="note">Accumulate between the 20-day average and the close; trail the stop to the 50-day average as it rises. Invalidation: Weekly close below the 50-day average (~47543.0) or RS rating below 70.</p>
+<p class="odds">Own history: target 1 first 32.0%, stop first 58.0%
+(break-even 33.0%), median 28 sessions · Fundamentals: Hold, Graham Watchlist</p>
+<p><span class="chip warn">Tested — no edge</span> <span class="sub">plan replay 2015–26: −0.09% vs the market per trade (t −0.2)</span></p>
+<ul class="against"><li>History: the stop came first more often than this R:R can afford (58% stop vs 32% target)</li><li>F&amp;O: call wall at 59,000 is below target 1 (59,680.00)</li><li>Plan replayed 2015–26 (7,251 trades): +0.14 R per trade but −0.1% vs the liquid market over the same days; 63% end at the stop. The signal held 63 sessions without a stop: +0.5% vs market (not significant). Treat as market exposure, not an edge</li></ul>
+</article></div>
+
+<footer>Method. Entries: services/conviction_picks.scan (Trade Assistant long plans re-ranked with other Market Insights tabs, own-history odds, fundamentals, F&amp;O walls, back-test verdict, consistency). Exits: each ledger pick replayed from its first pick day on split-adjusted NSE archive prices. Limit fill at the plan entry within 10 sessions; stop or target 1, whichever is touched first, with a stop on any bar that touches both; stop to entry after target 1; time stop at the plan's maximum hold. Trailing stops and partial exits are not modelled. Costs are not deducted. Results in R = (price − entry) ÷ (entry − stop).</footer>
+</div>
+
+</body></html>
