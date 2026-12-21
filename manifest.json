@@ -1,11 +1,12 @@
 {
- "updated": "2026-12-20 16:53",
+ "updated": "2026-12-21 18:45",
  "disclaimer": "Educational and research material only. Descriptive signals under review: every Trade Assistant strategy is back-tested no edge or negative after costs, and the strategy ranking is a few weeks of live picks. Not investment advice and not a recommendation to buy or sell; the author is not a SEBI-registered investment adviser or research analyst. Do your own research.",
  "kinds": {
   "reports": {
    "label": "Daily entry / exit report",
    "dir": "reports",
    "pages": [
+    "2026-12-21",
     "2026-12-18",
     "2026-12-17",
     "2026-12-16",
@@ -29,6 +30,7 @@
    "label": "Stocks meeting the strategies",
    "dir": "strategy-picks",
    "pages": [
+    "2026-12-21",
     "2026-12-18",
     "2026-12-17",
     "2026-12-16",
